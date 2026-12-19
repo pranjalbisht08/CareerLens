@@ -38,7 +38,7 @@ python manage.py runserver
 SQLite is used by default for local development. To use PostgreSQL, set `DB_ENGINE=postgres` and configure `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` in `.env`.
 
 Health endpoint: `GET http://localhost:8000/api/v1/health/`.
-JWT token endpoints: `POST /api/v1/auth/token/` and `POST /api/v1/auth/token/refresh/` (Django's default username-based account is used until the account feature is implemented).
+Authentication endpoints: `POST /api/v1/auth/register/`, `POST /api/v1/auth/login/`, `POST /api/v1/auth/logout/`, `GET /api/v1/auth/me/`, and `POST /api/v1/auth/token/refresh/`. Login accepts email and password. Logout requires the active access token and its refresh token; refresh tokens are rotated and blacklisted on logout.
 
 ## Frontend setup
 
@@ -49,11 +49,11 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-The frontend defaults to `http://localhost:8000/api/v1`. Change `VITE_API_BASE_URL` if the API is hosted elsewhere.
+The frontend defaults to `http://127.0.0.1:8000/api/v1`. Local CORS allows Vite on both `localhost:5173` and `127.0.0.1:5173`. Change `VITE_API_BASE_URL` and `DJANGO_CORS_ALLOWED_ORIGINS` if the apps use different origins.
 
 ## Security notes
 
 - Never commit `.env` files or production credentials.
-- JWT authentication is configured; account endpoints are added as a later feature.
+- Authentication uses Django password hashing and SimpleJWT. The frontend keeps short-lived access and refresh tokens in per-tab `sessionStorage`; protect the app against XSS and consider an HttpOnly cookie flow before handling higher-risk production data.
 - Resume upload validation, ownership enforcement, private storage, and upload limits must be implemented before accepting resume files.
 - Use HTTPS, a strong secret key, restricted allowed hosts/CORS, and private object storage in production.

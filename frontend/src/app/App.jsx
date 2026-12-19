@@ -4,13 +4,18 @@ import DashboardPage from '../features/dashboard/DashboardPage.jsx'
 import LandingPage from '../features/landing/LandingPage.jsx'
 import LoginPage from '../features/auth/LoginPage.jsx'
 import RegisterPage from '../features/auth/RegisterPage.jsx'
+import ProtectedRoute from '../features/auth/ProtectedRoute.jsx'
+import GuestRoute from '../features/auth/GuestRoute.jsx'
+import { AuthProvider } from '../features/auth/AuthContext.jsx'
 
 export default function App() {
-  return <Routes><Route element={<AppLayout />}>
+  return <AuthProvider><Routes><Route element={<AppLayout />}>
     <Route path="/" element={<LandingPage />} />
-    <Route path="/login" element={<LoginPage />} />
-    <Route path="/register" element={<RegisterPage />} />
-    <Route path="/dashboard" element={<DashboardPage />} />
+    <Route element={<GuestRoute />}>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+    </Route>
+    <Route element={<ProtectedRoute />}><Route path="/dashboard" element={<DashboardPage />} /></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Route></Routes>
+  </Route></Routes></AuthProvider>
 }
